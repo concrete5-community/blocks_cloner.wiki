@@ -316,15 +316,18 @@ your `save()` method could then serialize the fields received in JSON format, to
 public function save($args)
 {
     $slides = [];
-    for ($i = 0; ; $i++) {
-        if (empty($args['imageFileID'][$i])) {
-            break;
+    if (isset($args['imageFileID'])) {
+        for ($i = 0; ; $i++) {
+            if (!array_key_exists($i, $args['imageFileID'])) {
+                break;
+            }
+            $slides[] = [
+                'imageFileID' => (int) $args['imageFileID'][$i],
+                'caption' => $args['caption'][$i] ?? '',
+            ];
         }
-        $slides[] = [
-            'imageFileID' => (int) $args['imageFileID'][$i],
-            'caption' => $args['caption'][$i] ?? '',
-        ];
     }
+
     return [
         'slides' => json_encode($slides),
     ];
